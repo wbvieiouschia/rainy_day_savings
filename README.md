@@ -14,3 +14,11 @@
 - `firestore.rules`      Security rules (members-only access, invites)
 - `public/index.html`    App page (login screen + temporary signed-in view)
 - `public/js/`           `firebase-init.js` (config) and `auth.js` (sign in/up/out/reset)
+
+## Features so far
+- Step 2: sign up / log in / log out / reset password (Firebase Auth)
+- Step 3: individual + shared savings workspaces, switcher, email invites (accept / decline)
+- Step 4 (next): monthly savings tracker inside each workspace
+
+## Deploy after changes
+`firebase deploy --only hosting` (rules only change when `firestore.rules` changes: `firebase deploy --only firestore:rules`)

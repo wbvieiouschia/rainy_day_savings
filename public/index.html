@@ -148,13 +148,117 @@
     </div>
   </div>
 
-  <!-- Temporary signed-in view (replaced by the full dashboard in later steps) -->
-  <main class="max-w-xl mx-auto p-6">
-    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex items-center justify-between">
-      <p id="headerUserSubtitle" class="text-sm text-slate-600">Not signed in</p>
-      <button onclick="logout()" class="text-sm font-bold text-rose-600 hover:text-rose-700">Log out</button>
+  <!-- ================= APP SHELL ================= -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 id="headerWorkspaceTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">Our Rainy Day</h1>
+          <span id="workspaceBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 shrink-0">Empty</span>
+        </div>
+        <p id="headerUserSubtitle" class="text-xs text-slate-500 truncate">Not signed in</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openInboxModal()" class="relative w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600" title="Invites">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="inboxBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openWorkspaceModal()" class="h-10 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-1.5 text-sm font-bold text-slate-700" title="Your savings">
+          <i data-lucide="layers" class="w-4 h-4"></i><span class="hidden sm:inline">Savings</span>
+        </button>
+        <button onclick="logout()" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-rose-50 flex items-center justify-center text-rose-600" title="Log out">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </button>
+      </div>
     </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Empty state -->
+    <section id="emptySavingsState" class="hidden bg-white rounded-3xl p-10 sm:p-14 border-2 border-dashed border-slate-200 text-center shadow-sm">
+      <div class="max-w-sm mx-auto flex flex-col items-center">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+          <i data-lucide="piggy-bank" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-800 mb-1">No savings yet</h2>
+        <p class="text-sm text-slate-500 mb-6">Tap the plus button below to add an individual or shared savings tracker.</p>
+        <button onclick="openWorkspaceModal()" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-indigo-600 hover:opacity-95 active:scale-95 text-white shadow-lg shadow-indigo-200 flex items-center justify-center transition" title="Add Individual or Shared Savings">
+          <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active workspace (monthly tracker is added in Step 4) -->
+    <section id="dashboardContent" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Members</p>
+        <div id="memberList" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-dashed border-slate-300 text-center text-sm text-slate-500">
+        The monthly savings tracker will appear here in the next step.
+      </div>
+    </section>
   </main>
+
+  <!-- Workspace modal -->
+  <div id="workspaceModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">Your Savings</h2>
+        <button onclick="closeWorkspaceModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Workspaces</p>
+        <div id="workspaceSwitcherList" class="space-y-2"></div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-cyan-700 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> Add Individual Savings</p>
+        <form onsubmit="handleCreateIndividualSavings(event)" class="flex gap-2">
+          <input type="text" id="individualSpaceName" placeholder="e.g., My Personal Savings" required maxlength="60"
+            class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+          <button type="submit" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add</button>
+        </form>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-fuchsia-700 flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5"></i> Create Shared Savings</p>
+        <form onsubmit="handleCreateSharedSavings(event)" class="space-y-2">
+          <input type="text" id="sharedSpaceName" placeholder="e.g., Lorraine & Vince" required maxlength="60"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+          <input type="email" id="sharedInviteEmail" placeholder="Partner's email (optional, sends an invite)"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+          <button type="submit" class="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition flex items-center justify-center gap-1"><i data-lucide="send" class="w-4 h-4"></i> Create Shared Savings</button>
+        </form>
+      </div>
+
+      <div id="inviteSection" class="hidden pt-4 border-t border-slate-100 space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Invite Someone to <span id="inviteTargetName"></span></p>
+        <form onsubmit="handleSendInvite(event)" class="flex gap-2">
+          <input type="email" id="inviteEmail" placeholder="their@email.com" required
+            class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition">Invite</button>
+        </form>
+        <p class="text-[11px] text-slate-400">They need an account with this email. The invite shows up under the bell icon when they sign in.</p>
+      </div>
+
+      <p id="workspaceMsg" class="text-xs font-semibold hidden"></p>
+    </div>
+  </div>
+
+  <!-- Inbox modal -->
+  <div id="inboxModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">Invites</h2>
+        <button onclick="closeInboxModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="inboxList" class="space-y-3"></div>
+      <p id="inboxMsg" class="text-xs font-semibold hidden"></p>
+    </div>
+  </div>
 
   <script>
     function setAuthTab(tab) {
@@ -187,5 +291,6 @@
     lucide.createIcons();
   </script>
   <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/workspaces.js"></script>
 </body>
 </html>
