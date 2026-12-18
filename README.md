@@ -17,8 +17,8 @@
 
 ## Features so far
 - Step 2: sign up / log in / log out / reset password (Firebase Auth)
-- Step 3: individual + shared savings workspaces, switcher, email invites (accept / decline)
-- Step 4 (next): monthly savings tracker inside each workspace
+- Step 3: individual + shared savings (Add popup asks which type), switcher, email invites (accept / decline)
+- Step 4: monthly savings tracker (goal, deposits/withdrawals, per-member totals, history)
 
 ## Deploy after changes
 `firebase deploy --only hosting` (rules only change when `firestore.rules` changes: `firebase deploy --only firestore:rules`)

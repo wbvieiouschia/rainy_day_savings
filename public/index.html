@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our Rainy Day</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -183,7 +184,7 @@
         </div>
         <h2 class="text-xl font-extrabold text-slate-800 mb-1">No savings yet</h2>
         <p class="text-sm text-slate-500 mb-6">Tap the plus button below to add an individual or shared savings tracker.</p>
-        <button onclick="openWorkspaceModal()" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-indigo-600 hover:opacity-95 active:scale-95 text-white shadow-lg shadow-indigo-200 flex items-center justify-center transition" title="Add Individual or Shared Savings">
+        <button onclick="openAddChoiceModal()" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-indigo-600 hover:opacity-95 active:scale-95 text-white shadow-lg shadow-indigo-200 flex items-center justify-center transition" title="Add Individual or Shared Savings">
           <i data-lucide="plus" class="w-7 h-7"></i>
         </button>
       </div>
@@ -195,9 +196,67 @@
         <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Members</p>
         <div id="memberList" class="flex flex-wrap gap-2"></div>
       </div>
-      <div class="bg-white rounded-3xl p-6 border border-dashed border-slate-300 text-center text-sm text-slate-500">
-        The monthly savings tracker will appear here in the next step.
+      <!-- Month switcher -->
+      <div class="flex items-center justify-between bg-white rounded-3xl border border-slate-200 shadow-sm p-3">
+        <button id="monthPrev" class="w-11 h-11 rounded-2xl hover:bg-slate-100 flex items-center justify-center text-slate-600" title="Previous month"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+        <div class="text-center">
+          <p id="monthLabel" class="text-lg font-extrabold text-slate-900">Month</p>
+          <button id="monthToday" class="hidden text-xs font-bold text-indigo-600 hover:underline">Jump to this month</button>
+        </div>
+        <button id="monthNext" class="w-11 h-11 rounded-2xl hover:bg-slate-100 flex items-center justify-center text-slate-600" title="Next month"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
       </div>
+
+      <!-- Summary -->
+      <section class="bg-gradient-to-br from-indigo-600 to-fuchsia-600 rounded-3xl p-6 text-white shadow-lg shadow-indigo-200">
+        <p class="text-xs font-bold uppercase tracking-wider text-white/80">Saved this month</p>
+        <p id="sumMonth" class="text-4xl sm:text-5xl font-extrabold mt-1">₱0</p>
+        <div class="mt-4 h-3 bg-white/25 rounded-full overflow-hidden"><div id="goalBar" class="h-full bg-white rounded-full transition-all" style="width:0%"></div></div>
+        <div class="flex justify-between text-sm font-semibold mt-2 text-white/90"><span id="goalText">No goal set</span><span id="goalPct"></span></div>
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <div class="bg-white/15 rounded-2xl p-3"><p class="text-[11px] font-bold uppercase tracking-wider text-white/75">Left to goal</p><p id="sumRemaining" class="text-xl font-extrabold">—</p></div>
+          <div class="bg-white/15 rounded-2xl p-3"><p class="text-[11px] font-bold uppercase tracking-wider text-white/75">All-time total</p><p id="sumAllTime" class="text-xl font-extrabold">₱0</p></div>
+        </div>
+        <form id="goalForm" class="flex gap-2 mt-5">
+          <input type="number" id="goalInput" min="0" step="0.01" placeholder="Monthly goal (₱)" class="flex-1 min-w-0 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-white/60">
+          <button type="submit" class="bg-white text-indigo-700 font-bold px-4 py-2 rounded-xl text-sm hover:bg-indigo-50 transition">Set goal</button>
+        </form>
+      </section>
+
+      <!-- Per member -->
+      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Who saved what this month</p>
+        <div id="memberTotals" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- Add entry -->
+      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Add an entry</p>
+        <form id="entryForm" class="space-y-3">
+          <div class="bg-slate-100 p-1 rounded-xl flex gap-1">
+            <button type="button" id="typeDeposit" class="flex-1 py-2 rounded-lg text-sm font-bold">Deposit</button>
+            <button type="button" id="typeWithdrawal" class="flex-1 py-2 rounded-lg text-sm font-bold">Withdrawal</button>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-2">
+            <input type="number" id="entryAmount" min="0.01" step="0.01" required placeholder="Amount (₱)" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="date" id="entryDate" required class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="text" id="entryNote" maxlength="100" placeholder="Note (optional)" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <button type="submit" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Add entry</button>
+          <p id="entryMsg" class="text-xs font-semibold hidden"></p>
+        </form>
+      </section>
+
+      <!-- Entries -->
+      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">This month's entries</p>
+        <div id="entryList"></div>
+      </section>
+
+      <!-- History -->
+      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Monthly history</p>
+        <div id="historyList" class="space-y-2"></div>
+      </section>
     </section>
   </main>
 
@@ -214,25 +273,9 @@
         <div id="workspaceSwitcherList" class="space-y-2"></div>
       </div>
 
-      <div class="pt-4 border-t border-slate-100 space-y-2.5">
-        <p class="text-xs font-bold uppercase tracking-wider text-cyan-700 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> Add Individual Savings</p>
-        <form onsubmit="handleCreateIndividualSavings(event)" class="flex gap-2">
-          <input type="text" id="individualSpaceName" placeholder="e.g., My Personal Savings" required maxlength="60"
-            class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
-          <button type="submit" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add</button>
-        </form>
-      </div>
-
-      <div class="pt-4 border-t border-slate-100 space-y-2.5">
-        <p class="text-xs font-bold uppercase tracking-wider text-fuchsia-700 flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5"></i> Create Shared Savings</p>
-        <form onsubmit="handleCreateSharedSavings(event)" class="space-y-2">
-          <input type="text" id="sharedSpaceName" placeholder="e.g., Lorraine & Vince" required maxlength="60"
-            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
-          <input type="email" id="sharedInviteEmail" placeholder="Partner's email (optional, sends an invite)"
-            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
-          <button type="submit" class="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition flex items-center justify-center gap-1"><i data-lucide="send" class="w-4 h-4"></i> Create Shared Savings</button>
-        </form>
-      </div>
+      <button onclick="openAddChoiceModal()" class="w-full bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:opacity-95 text-white font-bold py-3 rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
+        <i data-lucide="plus" class="w-5 h-5"></i> Add Savings
+      </button>
 
       <div id="inviteSection" class="hidden pt-4 border-t border-slate-100 space-y-2.5">
         <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Invite Someone to <span id="inviteTargetName"></span></p>
@@ -245,6 +288,54 @@
       </div>
 
       <p id="workspaceMsg" class="text-xs font-semibold hidden"></p>
+    </div>
+  </div>
+
+  <!-- Add savings: choose type -->
+  <div id="addChoiceModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">Add Savings</h2>
+        <button onclick="closeAddModals()" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-sm text-slate-500">What kind of savings would you like to add?</p>
+      <button onclick="openAddForm('individual')" class="w-full flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 hover:border-cyan-500 hover:bg-cyan-50 transition text-left">
+        <span class="w-12 h-12 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-6 h-6"></i></span>
+        <span><span class="block font-extrabold text-slate-900">Individual Savings</span><span class="block text-xs text-slate-500">Just for you. Track your own savings.</span></span>
+      </button>
+      <button onclick="openAddForm('shared')" class="w-full flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 hover:border-fuchsia-500 hover:bg-fuchsia-50 transition text-left">
+        <span class="w-12 h-12 rounded-xl bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-6 h-6"></i></span>
+        <span><span class="block font-extrabold text-slate-900">Shared Savings</span><span class="block text-xs text-slate-500">Save together. Invite your partner by email.</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Add savings: details -->
+  <div id="addFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="openAddChoiceModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500" title="Back"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+          <h2 id="addFormTitle" class="text-lg font-extrabold text-slate-900">New Savings</h2>
+        </div>
+        <button onclick="closeAddModals()" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="addIndividualForm" onsubmit="handleCreateIndividualSavings(event)" class="hidden space-y-3">
+        <input type="text" id="individualSpaceName" placeholder="e.g., My Personal Savings" required maxlength="60"
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+        <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Create Individual Savings</button>
+      </form>
+
+      <form id="addSharedForm" onsubmit="handleCreateSharedSavings(event)" class="hidden space-y-3">
+        <input type="text" id="sharedSpaceName" placeholder="e.g., Lorraine & Vince" required maxlength="60"
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        <input type="email" id="sharedInviteEmail" placeholder="Partner's email (optional, sends an invite)"
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        <button type="submit" class="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1"><i data-lucide="send" class="w-4 h-4"></i> Create Shared Savings</button>
+      </form>
+
+      <p id="addMsg" class="text-xs font-semibold hidden"></p>
     </div>
   </div>
 
@@ -292,5 +383,6 @@
   </script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/workspaces.js"></script>
+  <script type="module" src="js/tracker.js"></script>
 </body>
 </html>

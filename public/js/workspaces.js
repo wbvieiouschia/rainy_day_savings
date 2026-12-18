@@ -61,7 +61,7 @@ function start(u) {
 
 document.addEventListener('rainyday:signedin', (e) => start(e.detail));
 document.addEventListener('rainyday:signedout', () => {
-  stop(); closeWorkspaceModal(); closeInboxModal();
+  stop(); closeWorkspaceModal(); closeInboxModal(); window.closeAddModals();
 });
 if (window.currentUser) start(window.currentUser); // in case sign-in finished first
 
@@ -95,6 +95,9 @@ function render() {
   renderWorkspaceList();
   renderInbox();
   window.lucide?.createIcons();
+  document.dispatchEvent(new CustomEvent('rainyday:workspace', {
+    detail: ws ? { id: ws.id, name: ws.name, type: ws.type, memberNames: ws.memberNames || {} } : null
+  }));
 }
 
 function renderWorkspaceList() {
@@ -160,20 +163,20 @@ async function sendInvite(wsId, wsName, rawEmail) {
 
 window.handleCreateIndividualSavings = async (event) => {
   event.preventDefault();
-  clearMsg('workspaceMsg');
+  clearMsg('addMsg');
   const input = $('individualSpaceName');
   const name = input.value.trim();
   if (!user || !name) return;
   try {
     await createWorkspace(name, 'individual');
     input.value = '';
-    closeWorkspaceModal(); render();
-  } catch (err) { console.error(err); showMsg('workspaceMsg', 'Could not create savings: ' + (err.code || err.message)); }
+    window.closeAddModals(); render();
+  } catch (err) { console.error(err); showMsg('addMsg', 'Could not create savings: ' + (err.code || err.message)); }
 };
 
 window.handleCreateSharedSavings = async (event) => {
   event.preventDefault();
-  clearMsg('workspaceMsg');
+  clearMsg('addMsg');
   const name = $('sharedSpaceName').value.trim();
   const email = $('sharedInviteEmail').value.trim();
   if (!user || !name) return;
@@ -181,11 +184,11 @@ window.handleCreateSharedSavings = async (event) => {
     const ref = await createWorkspace(name, 'shared');
     if (email) {
       try { await sendInvite(ref.id, name, email); }
-      catch (err) { console.error(err); showMsg('workspaceMsg', 'Savings created, but the invite failed: ' + (err.message || err.code)); render(); return; }
+      catch (err) { console.error(err); window.closeAddModals(); render(); window.openWorkspaceModal(); showMsg('workspaceMsg', 'Savings created, but the invite failed: ' + (err.message || err.code) + ' You can retry below.'); return; }
     }
     $('sharedSpaceName').value = ''; $('sharedInviteEmail').value = '';
-    closeWorkspaceModal(); render();
-  } catch (err) { console.error(err); showMsg('workspaceMsg', 'Could not create savings: ' + (err.code || err.message)); }
+    window.closeAddModals(); render();
+  } catch (err) { console.error(err); showMsg('addMsg', 'Could not create savings: ' + (err.code || err.message)); }
 };
 
 window.handleSendInvite = async (event) => {
@@ -247,3 +250,27 @@ window.openInboxModal = () => { clearMsg('inboxMsg'); renderInbox(); $('inboxMod
 window.closeInboxModal = () => $('inboxModal').classList.add('hidden');
 const closeWorkspaceModal = window.closeWorkspaceModal;
 const closeInboxModal = window.closeInboxModal;
+
+// ---------- "Add savings" popups (choose Individual or Shared) ----------
+window.openAddChoiceModal = () => {
+  window.closeWorkspaceModal();
+  clearMsg('addMsg');
+  $('addFormModal').classList.add('hidden');
+  $('addChoiceModal').classList.remove('hidden');
+  window.lucide?.createIcons();
+};
+window.openAddForm = (type) => {
+  clearMsg('addMsg');
+  $('addChoiceModal').classList.add('hidden');
+  $('addFormModal').classList.remove('hidden');
+  const shared = type === 'shared';
+  $('addIndividualForm').classList.toggle('hidden', shared);
+  $('addSharedForm').classList.toggle('hidden', !shared);
+  $('addFormTitle').textContent = shared ? 'New Shared Savings' : 'New Individual Savings';
+  window.lucide?.createIcons();
+  setTimeout(() => $(shared ? 'sharedSpaceName' : 'individualSpaceName').focus(), 50);
+};
+window.closeAddModals = () => {
+  $('addChoiceModal').classList.add('hidden');
+  $('addFormModal').classList.add('hidden');
+};
