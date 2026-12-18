@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our Rainy Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>body{font-family:'Nunito',system-ui,sans-serif}</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- ================= AUTH SCREEN (split layout) ================= -->
+  <div id="authScreen" class="fixed inset-0 z-50 bg-white overflow-y-auto">
+    <div class="min-h-full grid lg:grid-cols-2">
+
+      <!-- Left: illustration -->
+      <div class="hidden lg:flex items-center justify-center bg-slate-100 border-r border-slate-200 p-6">
+        <svg viewBox="0 0 600 760" class="w-full max-h-screen" role="img" aria-label="Piggy bank collecting coins">
+          <polygon id="burstPink" fill="#f2c4d6"/>
+          <ellipse cx="300" cy="420" rx="235" ry="205" fill="#06e6ea" stroke="#1a1a2e" stroke-width="8"/>
+          <polygon id="burstLime" fill="#d9ff5a"/>
+
+          <!-- sparkles -->
+          <g fill="#ffb81c" stroke="#1a1a2e" stroke-width="5" stroke-linejoin="round">
+            <path transform="translate(105,190) scale(1.5)" d="M0,-40 Q0,0 40,0 Q0,0 0,40 Q0,0 -40,0 Q0,0 0,-40Z"/>
+            <path transform="translate(190,290)" d="M0,-40 Q0,0 40,0 Q0,0 0,40 Q0,0 -40,0 Q0,0 0,-40Z"/>
+            <path transform="translate(520,520) scale(.9)" d="M0,-40 Q0,0 40,0 Q0,0 0,40 Q0,0 -40,0 Q0,0 0,-40Z"/>
+          </g>
+          <polygon points="470,100 540,135 505,190 470,150" fill="#0a7cf0" stroke="#1a1a2e" stroke-width="6" stroke-linejoin="round"/>
+
+          <!-- piggy bank -->
+          <g stroke="#1a1a2e" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="225" y="490" width="48" height="70" rx="16" fill="#ff8fb4"/>
+            <rect x="345" y="490" width="48" height="70" rx="16" fill="#ff8fb4"/>
+            <path d="M160,405 q-45,-10 -35,-50 q8,-25 30,-10" fill="none"/>
+            <ellipse cx="305" cy="415" rx="160" ry="115" fill="#ff9ec0"/>
+            <path d="M230,325 L262,285 L290,335 Z" fill="#ff8fb4"/>
+            <ellipse cx="462" cy="425" rx="40" ry="32" fill="#ff7aa8"/>
+          </g>
+          <ellipse cx="450" cy="425" rx="6" ry="9" fill="#1a1a2e"/>
+          <ellipse cx="476" cy="425" rx="6" ry="9" fill="#1a1a2e"/>
+          <circle cx="405" cy="378" r="10" fill="#1a1a2e"/>
+          <rect x="265" y="310" width="80" height="14" rx="7" fill="#1a1a2e"/>
+          <path d="M215,380 q25,-40 70,-45" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+
+          <!-- coins -->
+          <g stroke="#1a1a2e" stroke-width="7">
+            <circle cx="305" cy="225" r="46" fill="#ffd93b"/>
+            <circle cx="395" cy="155" r="28" fill="#ffd93b"/>
+            <circle cx="205" cy="665" r="60" fill="#ffee58"/>
+          </g>
+          <g font-family="Nunito,sans-serif" font-weight="800" fill="#1a1a2e" text-anchor="middle">
+            <text x="305" y="244" font-size="52">₱</text>
+            <text x="395" y="173" font-size="32">₱</text>
+            <text x="205" y="690" font-size="72">₱</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Right: form -->
+      <div class="flex items-center justify-center px-6 sm:px-12 py-10">
+        <div class="w-full max-w-xl">
+
+          <!-- Brand -->
+          <div class="flex items-center gap-3 mb-10">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-indigo-600 text-white flex items-center justify-center">
+              <i data-lucide="piggy-bank" class="w-7 h-7"></i>
+            </div>
+            <span class="text-4xl font-extrabold text-indigo-700 tracking-tight">Our Rainy Day</span>
+          </div>
+
+          <h1 id="authHeading" class="text-3xl sm:text-4xl font-semibold text-slate-800 mb-8">Welcome to Our Rainy Day!</h1>
+
+          <!-- Log in -->
+          <form id="authSignInPanel" onsubmit="handleEmailSignIn(event)" class="space-y-6">
+            <div>
+              <label for="loginEmail" class="block text-base font-bold text-slate-800 mb-2">Email</label>
+              <input type="email" id="loginEmail" required autocomplete="email"
+                class="w-full h-12 border border-slate-300 rounded-lg px-4 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+              <label for="loginPassword" class="block text-base font-bold text-slate-800 mb-2">Password</label>
+              <div class="relative">
+                <input type="password" id="loginPassword" required autocomplete="current-password"
+                  class="w-full h-12 border border-slate-300 rounded-lg pl-4 pr-12 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <button type="button" onclick="togglePassword('loginPassword', this)" aria-label="Show or hide password"
+                  class="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-slate-500 hover:text-slate-800">
+                  <i data-lucide="eye-off" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+            <p id="loginError" class="text-sm text-rose-600 font-semibold hidden"></p>
+            <p id="loginInfo" class="text-sm text-emerald-600 font-semibold hidden"></p>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg px-8 py-3 rounded-lg transition shadow-sm">Log in</button>
+
+            <hr class="border-slate-200 !mt-8">
+            <p class="text-base font-semibold text-slate-800">Don't have an account yet?
+              <a href="#" onclick="setAuthTab('signup');return false" class="text-indigo-600 font-bold hover:underline">Sign up</a></p>
+            <div class="space-y-2">
+              <p class="font-semibold text-slate-800">Need help logging in?</p>
+              <a href="#" onclick="handleResetPassword();return false" class="block text-indigo-600 hover:underline">Reset Password</a>
+            </div>
+          </form>
+
+          <!-- Create account -->
+          <form id="authSignUpPanel" onsubmit="handleCreateUser(event)" class="hidden space-y-6">
+            <div>
+              <label for="newUserName" class="block text-base font-bold text-slate-800 mb-2">Full Name</label>
+              <input type="text" id="newUserName" required autocomplete="name"
+                class="w-full h-12 border border-slate-300 rounded-lg px-4 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+              <label for="newUserEmail" class="block text-base font-bold text-slate-800 mb-2">Email</label>
+              <input type="email" id="newUserEmail" required autocomplete="email"
+                class="w-full h-12 border border-slate-300 rounded-lg px-4 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+              <label for="newUserPassword" class="block text-base font-bold text-slate-800 mb-2">Password <span class="font-normal text-slate-500 text-sm">(at least 6 characters)</span></label>
+              <div class="relative">
+                <input type="password" id="newUserPassword" required minlength="6" autocomplete="new-password"
+                  class="w-full h-12 border border-slate-300 rounded-lg pl-4 pr-12 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <button type="button" onclick="togglePassword('newUserPassword', this)" aria-label="Show or hide password"
+                  class="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-slate-500 hover:text-slate-800">
+                  <i data-lucide="eye-off" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+            <p id="signupError" class="text-sm text-rose-600 font-semibold hidden"></p>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg px-8 py-3 rounded-lg transition shadow-sm">Create Account</button>
+
+            <hr class="border-slate-200 !mt-8">
+            <p class="text-base font-semibold text-slate-800">Already have an account?
+              <a href="#" onclick="setAuthTab('signin');return false" class="text-indigo-600 font-bold hover:underline">Log in</a></p>
+          </form>
+
+          <!-- Feature row -->
+          <div class="mt-10 pt-6 border-t border-slate-200 grid grid-cols-4 gap-2 text-center text-sm text-indigo-600">
+            <div class="flex flex-col items-center gap-2"><span class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center"><i data-lucide="user" class="w-5 h-5"></i></span>Individual Savings</div>
+            <div class="flex flex-col items-center gap-2"><span class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></span>Shared Savings</div>
+            <div class="flex flex-col items-center gap-2"><span class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>Monthly Tracker</div>
+            <div class="flex flex-col items-center gap-2"><span class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center"><i data-lucide="lock" class="w-5 h-5"></i></span>Secure Sign-in</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Temporary signed-in view (replaced by the full dashboard in later steps) -->
+  <main class="max-w-xl mx-auto p-6">
+    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex items-center justify-between">
+      <p id="headerUserSubtitle" class="text-sm text-slate-600">Not signed in</p>
+      <button onclick="logout()" class="text-sm font-bold text-rose-600 hover:text-rose-700">Log out</button>
+    </div>
+  </main>
+
+  <script>
+    function setAuthTab(tab) {
+      const isIn = tab === 'signin';
+      document.getElementById('authSignInPanel').classList.toggle('hidden', !isIn);
+      document.getElementById('authSignUpPanel').classList.toggle('hidden', isIn);
+      document.getElementById('authHeading').textContent = isIn ? 'Welcome to Our Rainy Day!' : 'Create your account';
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${show ? 'eye' : 'eye-off'}" class="w-5 h-5"></i>`;
+      lucide.createIcons();
+    }
+
+    // Spiky starburst decorations for the illustration
+    function burst(id, cx, cy, r1, r2, n, rot = 0) {
+      const pts = [];
+      for (let i = 0; i < n * 2; i++) {
+        const r = i % 2 ? r2 : r1, a = rot + (Math.PI * i) / n;
+        pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+      }
+      document.getElementById(id).setAttribute('points', pts.join(' '));
+    }
+    burst('burstPink', 440, 250, 230, 120, 11, -1.2);
+    burst('burstLime', 110, 640, 130, 55, 8, -0.3);
+
+    lucide.createIcons();
+  </script>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
