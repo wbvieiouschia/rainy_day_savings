@@ -9,9 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <style>body{font-family:'Nunito',system-ui,sans-serif}</style>
+  <style>
+    body{font-family:'Nunito',system-ui,sans-serif}
+    .nav-tab{color:#64748b;border-color:transparent}
+    .nav-tab:hover{color:#334155}
+    .nav-tab.active{color:#4f46e5;border-color:#4f46e5}
+    body:not([data-view="wallet"]) #dashboardContent,
+    body:not([data-view="wallet"]) #emptySavingsState{display:none !important}
+  </style>
 </head>
-<body class="bg-slate-50 min-h-screen">
+<body class="bg-slate-50 min-h-screen" data-view="wallet">
 
   <!-- ================= AUTH SCREEN (split layout) ================= -->
   <div id="authScreen" class="fixed inset-0 z-50 bg-white overflow-y-auto">
@@ -185,6 +192,15 @@
         </button>
       </div>
     </div>
+    <!-- Primary navigation -->
+    <nav class="border-t border-slate-100" aria-label="Primary">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto" style="scrollbar-width:none">
+        <button type="button" data-view="wallet" onclick="setView('wallet')" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px transition"><i data-lucide="wallet" class="w-4 h-4"></i>Wallet</button>
+        <button type="button" data-view="savings" onclick="setView('savings')" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px transition"><i data-lucide="piggy-bank" class="w-4 h-4"></i>Savings</button>
+        <button type="button" data-view="transactions" onclick="setView('transactions')" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px transition"><i data-lucide="arrow-left-right" class="w-4 h-4"></i>Transactions</button>
+        <button type="button" data-view="reportlog" onclick="setView('reportlog')" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px transition"><i data-lucide="file-text" class="w-4 h-4"></i>Report Log</button>
+      </div>
+    </nav>
   </header>
 
   <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -205,6 +221,12 @@
 
     <!-- Active workspace (monthly tracker is added in Step 4) -->
     <section id="dashboardContent" class="hidden"><div id="trackerRoot" class="space-y-5"></div></section>
+
+    <!-- Placeholder for views that are not built yet -->
+    <section id="viewPlaceholder" class="hidden bg-white rounded-3xl p-10 sm:p-14 border-2 border-dashed border-slate-200 text-center shadow-sm">
+      <h2 id="viewPlaceholderTitle" class="text-xl font-extrabold text-slate-800 mb-1"></h2>
+      <p class="text-sm text-slate-500">Coming soon.</p>
+    </section>
   </main>
 
   <!-- Workspace modal -->
@@ -302,6 +324,21 @@
   </div>
 
   <script>
+    // Header navigation: Wallet is the existing tracker; the rest are placeholders for now.
+    const VIEW_TITLES = { savings: 'Savings', transactions: 'Transactions', reportlog: 'Report Log' };
+    function setView(view) {
+      document.body.dataset.view = view;
+      document.querySelectorAll('.nav-tab').forEach((b) => {
+        const on = b.dataset.view === view;
+        b.classList.toggle('active', on);
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+      const ph = document.getElementById('viewPlaceholder');
+      ph.classList.toggle('hidden', view === 'wallet');
+      document.getElementById('viewPlaceholderTitle').textContent = VIEW_TITLES[view] || '';
+    }
+    setView('wallet');
+
     function setAuthTab(tab) {
       const isIn = tab === 'signin';
       document.getElementById('authSignInPanel').classList.toggle('hidden', !isIn);
