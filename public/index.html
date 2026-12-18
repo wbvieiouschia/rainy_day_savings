@@ -150,16 +150,29 @@
   </div>
 
   <!-- ================= APP SHELL ================= -->
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 id="headerWorkspaceTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">Our Rainy Day</h1>
-          <span id="workspaceBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 shrink-0">Empty</span>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="homeLogo" onclick="goHome()" title="Back to dashboard" aria-label="Back to dashboard" class="w-11 h-11 rounded-2xl shrink-0 overflow-hidden shadow-sm hover:opacity-90 active:scale-95 transition">
+          <img src="favicon.svg" alt="Our Rainy Day" class="w-full h-full">
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="headerWorkspaceTitle" class="text-lg font-extrabold text-slate-900 truncate">Our Rainy Day</h1>
+            <span id="workspaceBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 shrink-0">Empty</span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Bi-Monthly Budget &amp; Savings Tracker</p>
         </div>
-        <p id="headerUserSubtitle" class="text-xs text-slate-500 truncate">Not signed in</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="monthControls" class="hidden">
+          <div class="flex items-center gap-1">
+            <button data-nav="prev" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600" title="Previous month" aria-label="Previous month"><i data-lucide="chevron-left" class="w-5 h-5 pointer-events-none"></i></button>
+            <select id="monthSelect" class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Month"></select>
+            <button data-nav="next" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600" title="Next month" aria-label="Next month"><i data-lucide="chevron-right" class="w-5 h-5 pointer-events-none"></i></button>
+            <button data-nav="reset" class="w-10 h-10 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700" title="Reset this month" aria-label="Reset this month"><i data-lucide="rotate-ccw" class="w-4 h-4 pointer-events-none"></i></button>
+          </div>
+        </div>
         <button onclick="openInboxModal()" class="relative w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600" title="Invites">
           <i data-lucide="bell" class="w-5 h-5"></i>
           <span id="inboxBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -191,73 +204,7 @@
     </section>
 
     <!-- Active workspace (monthly tracker is added in Step 4) -->
-    <section id="dashboardContent" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Members</p>
-        <div id="memberList" class="flex flex-wrap gap-2"></div>
-      </div>
-      <!-- Month switcher -->
-      <div class="flex items-center justify-between bg-white rounded-3xl border border-slate-200 shadow-sm p-3">
-        <button id="monthPrev" class="w-11 h-11 rounded-2xl hover:bg-slate-100 flex items-center justify-center text-slate-600" title="Previous month"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-        <div class="text-center">
-          <p id="monthLabel" class="text-lg font-extrabold text-slate-900">Month</p>
-          <button id="monthToday" class="hidden text-xs font-bold text-indigo-600 hover:underline">Jump to this month</button>
-        </div>
-        <button id="monthNext" class="w-11 h-11 rounded-2xl hover:bg-slate-100 flex items-center justify-center text-slate-600" title="Next month"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-      </div>
-
-      <!-- Summary -->
-      <section class="bg-gradient-to-br from-indigo-600 to-fuchsia-600 rounded-3xl p-6 text-white shadow-lg shadow-indigo-200">
-        <p class="text-xs font-bold uppercase tracking-wider text-white/80">Saved this month</p>
-        <p id="sumMonth" class="text-4xl sm:text-5xl font-extrabold mt-1">₱0</p>
-        <div class="mt-4 h-3 bg-white/25 rounded-full overflow-hidden"><div id="goalBar" class="h-full bg-white rounded-full transition-all" style="width:0%"></div></div>
-        <div class="flex justify-between text-sm font-semibold mt-2 text-white/90"><span id="goalText">No goal set</span><span id="goalPct"></span></div>
-        <div class="grid grid-cols-2 gap-3 mt-5">
-          <div class="bg-white/15 rounded-2xl p-3"><p class="text-[11px] font-bold uppercase tracking-wider text-white/75">Left to goal</p><p id="sumRemaining" class="text-xl font-extrabold">—</p></div>
-          <div class="bg-white/15 rounded-2xl p-3"><p class="text-[11px] font-bold uppercase tracking-wider text-white/75">All-time total</p><p id="sumAllTime" class="text-xl font-extrabold">₱0</p></div>
-        </div>
-        <form id="goalForm" class="flex gap-2 mt-5">
-          <input type="number" id="goalInput" min="0" step="0.01" placeholder="Monthly goal (₱)" class="flex-1 min-w-0 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-white/60">
-          <button type="submit" class="bg-white text-indigo-700 font-bold px-4 py-2 rounded-xl text-sm hover:bg-indigo-50 transition">Set goal</button>
-        </form>
-      </section>
-
-      <!-- Per member -->
-      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Who saved what this month</p>
-        <div id="memberTotals" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </section>
-
-      <!-- Add entry -->
-      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Add an entry</p>
-        <form id="entryForm" class="space-y-3">
-          <div class="bg-slate-100 p-1 rounded-xl flex gap-1">
-            <button type="button" id="typeDeposit" class="flex-1 py-2 rounded-lg text-sm font-bold">Deposit</button>
-            <button type="button" id="typeWithdrawal" class="flex-1 py-2 rounded-lg text-sm font-bold">Withdrawal</button>
-          </div>
-          <div class="grid sm:grid-cols-3 gap-2">
-            <input type="number" id="entryAmount" min="0.01" step="0.01" required placeholder="Amount (₱)" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <input type="date" id="entryDate" required class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <input type="text" id="entryNote" maxlength="100" placeholder="Note (optional)" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-          <button type="submit" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Add entry</button>
-          <p id="entryMsg" class="text-xs font-semibold hidden"></p>
-        </form>
-      </section>
-
-      <!-- Entries -->
-      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">This month's entries</p>
-        <div id="entryList"></div>
-      </section>
-
-      <!-- History -->
-      <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Monthly history</p>
-        <div id="historyList" class="space-y-2"></div>
-      </section>
-    </section>
+    <section id="dashboardContent" class="hidden"><div id="trackerRoot" class="space-y-5"></div></section>
   </main>
 
   <!-- Workspace modal -->
@@ -269,6 +216,7 @@
       </div>
 
       <div class="space-y-2">
+        <p id="headerUserSubtitle" class="text-xs text-slate-500 mb-2">Not signed in</p>
         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Workspaces</p>
         <div id="workspaceSwitcherList" class="space-y-2"></div>
       </div>
@@ -339,6 +287,8 @@
     </div>
   </div>
 
+  <div id="toast" class="hidden"></div>
+
   <!-- Inbox modal -->
   <div id="inboxModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl">
@@ -381,8 +331,19 @@
 
     lucide.createIcons();
   </script>
-  <script type="module" src="js/auth.js?v=5"></script>
-  <script type="module" src="js/workspaces.js?v=5"></script>
-  <script type="module" src="js/tracker.js?v=5"></script>
+  <script>
+    // If a script file failed to load (old cache / missing upload), show a clear message instead of failing silently
+    ['handleEmailSignIn','handleCreateUser','handleResetPassword','logout','openWorkspaceModal','closeWorkspaceModal',
+     'openInboxModal','closeInboxModal','openAddChoiceModal','openAddForm','closeAddModals',
+     'handleCreateIndividualSavings','handleCreateSharedSavings','handleSendInvite','goHome'].forEach(function (n) {
+      window[n] = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        alert('Part of the app did not load (' + n + '). Please refresh with Ctrl+Shift+R. If it keeps happening, make sure ALL files were uploaded and deployed.');
+      };
+    });
+  </script>
+  <script type="module" src="js/auth.js?v=6"></script>
+  <script type="module" src="js/workspaces.js?v=6"></script>
+  <script type="module" src="js/tracker.js?v=6"></script>
 </body>
 </html>

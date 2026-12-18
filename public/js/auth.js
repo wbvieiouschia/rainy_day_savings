@@ -102,3 +102,5 @@ window.logout = async () => { await signOut(auth); };
 
 // Keeps you signed in across page reloads
 onAuthStateChanged(auth, (user) => (user ? applySignedIn(user) : applySignedOut()));
+
+console.log('[Our Rainy Day] auth.js v6 loaded');

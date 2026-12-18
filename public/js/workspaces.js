@@ -87,9 +87,6 @@ function render() {
     }
     $('emptySavingsState').classList.add('hidden');
     $('dashboardContent').classList.remove('hidden');
-    $('memberList').innerHTML = Object.entries(ws.memberNames || {}).map(([id, n]) =>
-      `<span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-sm font-bold">${esc(n)}${id === user.id ? ' (you)' : ''}</span>`
-    ).join('');
   }
 
   renderWorkspaceList();
@@ -274,3 +271,12 @@ window.closeAddModals = () => {
   $('addChoiceModal').classList.add('hidden');
   $('addFormModal').classList.add('hidden');
 };
+
+// Logo -> back to the main dashboard (closes popups, scrolls up, jumps to this month)
+window.goHome = () => {
+  window.closeWorkspaceModal(); window.closeInboxModal(); window.closeAddModals();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.dispatchEvent(new CustomEvent('rainyday:home'));
+};
+
+console.log('[Our Rainy Day] workspaces.js v6 loaded');
